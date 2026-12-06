@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Muse link relay</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Hiragino Sans", sans-serif; margin: 0; min-height: 100vh;
+         display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  main { max-width: 420px; }
+  p { line-height: 1.7; }
+  a.btn { display: inline-block; margin-top: 16px; padding: 14px 28px; border-radius: 999px;
+          background: #7c5cd6; color: #fff; text-decoration: none; font-size: 17px; font-weight: 600; }
+  .err { color: #c0392b; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">Museアプリへ移動しています…</p>
+  <a id="btn" class="btn" href="#" style="display:none">Museで開く</a>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var slugRe = /^[a-z0-9][a-z0-9-]{0,99}$/i;
+  var target = null;
+
+  var t = params.get('t');   // サイドチャットID
+  var s = params.get('s');   // スペースのスラッグ
+  var n = params.get('new'); // 新規サイドチャット
+
+  if (t && uuidRe.test(t)) {
+    target = 'hatch://thread/' + t;
+  } else if (s && slugRe.test(s)) {
+    target = 'hatch://s/' + s;
+  } else if (n === '1') {
+    target = 'hatch://thread/new';
+  }
+
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('btn');
+
+  if (!target) {
+    msg.textContent = 'リンクが正しくありません。';
+    msg.className = 'err';
+    return;
+  }
+
+  btn.href = target;
+  btn.style.display = 'inline-block';
+  // 自動で移動を試み、ブロックされた場合はボタンから手動で開ける
+  setTimeout(function () { location.replace(target); }, 300);
+  setTimeout(function () {
+    msg.textContent = '自動で移動できない場合は、下のボタンを押してください。';
+  }, 1500);
+})();
+</script>
+</body>
+</html>
